@@ -228,7 +228,7 @@ With the list of above parameters we calculate the closed form equations for ~\r
 	For each $i$ agent at each round $t \geq 0$ it holds that:
 	$$b_{it} = \mathbb{P}_i \{ \Theta = Y | m = y , H_i \} =  \frac{\theta_i[\beta v w_{it}+a(1-v)]}{\beta v w_{it} + [a \theta_i + (1-a)(1-\theta_i)](1-v)}$$
 	$$q_{it} = \mathbb{P}_i \{ V=F | m = y , H_i \} = \frac{\beta v w_{it}}{\beta v w_{it} + [a \theta_i + (1-a)(1-\theta_i)](1-v)}$$
-where $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S^i_{j_k k}}{S^i_{j_k k}+C^i_{j_k k}}$ and $w_{i0} = 1$. Here $j_k$ is the ancestor of $i$ at depth $k$ on the sharing history $H_i$, and $S^i_{j_k k}$, $C^i_{j_k k}$ are the probabilities that agent $i$ attributes to the actions of $j_k$ (definition ~\ref{def:PresumedActionProbs}).
+where $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S^i_{j_k k}}{S^i_{j_k k}+C^i_{j_k k}}$ and $w_{i0} = 1$. Here $j_k$ is the ancestor of $i$ at depth $k$ on the sharing history $H_i$, and $S^i_{j_k k}$, $C^i_{j_k k}$ are the probabilities that agent $i$ attributes to the actions of $j_k$. These are defined formally in section ~\ref{sec:PropDynamics} (definition ~\ref{def:PresumedActionProbs}, page ~\pageref{def:PresumedActionProbs}), after we state how agents perceive the prior beliefs of others.
 \label{prop:beliefs}
 \end{prop}
 
@@ -319,6 +319,7 @@ In figure ~\ref{fig:utilities} we have an illustration of the utility curves ove
 \end{figure}
 
 \section{Propagation Dynamics}
+\label{sec:PropDynamics}
 \label{ch:Dynamics}
 
 In this section we will focus on the dynamics of agents propagation and the properties of our setup, in order to help us tackle the main problem which is the optimal time that we can intervene to stop the propagation of a fake story. In order to introduce the properties, we describe each individual step of the process in a sharing tree. The proofs for theorems, propositions and lemmas that are mentioned in related work are provided in Appendix ~\ref{app:AppendixA}.
