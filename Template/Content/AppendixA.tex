@@ -9,19 +9,19 @@
 q_{it} = \mathbb{P}_i \{ V=F | m = y , H_i \} = \frac{\beta v w_{it}}{\beta v w_{it} + [a \theta_i + (1-a)(1-\theta_i)](1-v)}
 \label{eq:Appendix1}
 \end{equation}
-where $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S_{ik}}{S_{ik}+C_{ik}}$ and $w_{i0} = 1$. Independently from the fact that we are using a Gaussian distribution, we have that:
+where $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S^i_{j_k k}}{S^i_{j_k k}+C^i_{j_k k}}$ and $w_{i0} = 1$. From proposition ~\ref{prop:ExpUtility}, block is optimal when $q_{it} > 1-K$ (since $K<0.5$ this also implies $q_{it} > 1-q_{it}$), send is optimal when $1-q_{it} > 1-K$, i.e. $q_{it} < K$, and check is optimal otherwise. Independently of the distribution of the priors, we have that:
 	$$B_{it} = \mathbb{P} (q_{it}>1-K)$$
 	$$S_{it} = \mathbb{P} (1-q_{it}>1-K)$$
 	$$C_{it}= 1 - B_{it} - S_{it}$$
-	Using ~\ref{eq:Appendix1} and the properties a Gaussian pdf, we have the equations of the propositions.
+	Writing $D(\theta_i) = a\theta_i + (1-a)(1-\theta_i) = (2a-1)\theta_i + (1-a)$, equation ~\ref{eq:Appendix1} gives $q_{it} > 1-K \Leftrightarrow K \beta v w_{it} > (1-K)(1-v) D(\theta_i) \Leftrightarrow \theta_i < \underline{Z}_{it}$, and $q_{it} < K \Leftrightarrow (1-K)\beta v w_{it} < K (1-v) D(\theta_i) \Leftrightarrow \theta_i > \overline{Z}_{it}$. Hence $B_{it} = \mathcal{F}(\underline{Z}_{it})$ and $S_{it} = 1-\mathcal{F}(\overline{Z}_{it})$, which are the equations of the proposition.
 \end{proof}
 
 \textbf{Proofs of Lemmas ~\ref{lemma:prior} and ~\ref{lemma:monotontime}.}
 
 \begin{proof}
 	We will use proposition ~\ref{prop:beliefs} in order to prove those lemmas. It is obvious that:
-	$$q_{it} = \mathbb{P}_i \{ V=F | m = y , H_i \} = \frac{\beta v w_{it}}{\beta v w_{it} + [a \theta_i + (1-a)(1-\theta_i)](1-v)}$$ is strictly decreasing while $\theta$ is decreasing since $1/2<a<1$.
+	$$q_{it} = \mathbb{P}_i \{ V=F | m = y , H_i \} = \frac{\beta v w_{it}}{\beta v w_{it} + [a \theta_i + (1-a)(1-\theta_i)](1-v)}$$ is strictly decreasing in $\theta_i$, since its denominator contains the term $[a \theta_i + (1-a)(1-\theta_i)](1-v) = [(2a-1)\theta_i + (1-a)](1-v)$, which is strictly increasing in $\theta_i$ because $1/2<a<1$.
 	
-	For lemma ~\ref{lemma:monotontime} we have the likelihood function: $$\displaystyle{\frac{q_{it}}{1-q_{it}} = \frac{\beta v w_{it}}{[a\theta_i+(1-a)(1-\theta) ] (1-v) }}$$
-	and since it is strictly increasing in $w_{it}$ we have that $q_{it}$ is strictly increasing in $w_{it}$ which is non increasing since it is a product of fractions that are lower than $1$. This concludes the claim that $q_{it}$ is non increasing in $t$.
+	For lemma ~\ref{lemma:monotontime} we have the likelihood function: $$\displaystyle{\frac{q_{it}}{1-q_{it}} = \frac{\beta v w_{it}}{[a\theta_i+(1-a)(1-\theta_i) ] (1-v) }}$$
+	and since it is strictly increasing in $w_{it}$ we have that $q_{it}$ is strictly increasing in $w_{it}$ which is non increasing in $t$ since each additional factor $\frac{S^i_{j_k k}}{S^i_{j_k k}+C^i_{j_k k}}$ is at most $1$. This concludes the claim that $q_{it}$ is non increasing in $t$.
 \end{proof}

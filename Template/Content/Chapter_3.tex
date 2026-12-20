@@ -99,7 +99,7 @@ The strategy of each agent at round $t$ is denoted as $A_{it} = \{S,B,C\}$ for e
 	\begin{itemize}
 		\item $S_{it} = \mathbb{P}_{i} \{A_{it} = S \mid m=y , H_i\}$
 		\item $B_{it} = \mathbb{P}_{i} \{A_{it} = B \mid m=y , H_i\}$
-		\item $C_{it} = \mathbb{P}_{i} \{C_{it}= C \mid m=y , H_i\}$ and $C_{it} = 1-S_{it}-B_{it} $
+		\item $C_{it} = \mathbb{P}_{i} \{A_{it}= C \mid m=y , H_i\}$ and $C_{it} = 1-S_{it}-B_{it} $
 	\end{itemize}for actions $\{S,B,C\}$ respectively.
 \end{definition}
 In the analysis of this chapter about agents' sharing process dynamics, we provide closed form equations of the above probabilities.
@@ -228,7 +228,7 @@ With the list of above parameters we calculate the closed form equations for ~\r
 	For each $i$ agent at each round $t \geq 0$ it holds that:
 	$$b_{it} = \mathbb{P}_i \{ \Theta = Y | m = y , H_i \} =  \frac{\theta_i[\beta v w_{it}+a(1-v)]}{\beta v w_{it} + [a \theta_i + (1-a)(1-\theta_i)](1-v)}$$
 	$$q_{it} = \mathbb{P}_i \{ V=F | m = y , H_i \} = \frac{\beta v w_{it}}{\beta v w_{it} + [a \theta_i + (1-a)(1-\theta_i)](1-v)}$$
-where $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S_{ik}}{S_{ik}+C_{ik}}$ and $w_{i0} = 1$
+where $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S^i_{j_k k}}{S^i_{j_k k}+C^i_{j_k k}}$ and $w_{i0} = 1$. Here $j_k$ is the ancestor of $i$ at depth $k$ on the sharing history $H_i$, and $S^i_{j_k k}$, $C^i_{j_k k}$ are the probabilities that agent $i$ attributes to the actions of $j_k$ (definition ~\ref{def:PresumedActionProbs}).
 \label{prop:beliefs}
 \end{prop}
 
@@ -252,10 +252,10 @@ which is the generalized Bayesian inference of an opinion $g$ among a set of opi
 $$\mathbb{P}_{} \{ m=y \mid (Y,T)\} = a, \mathbb{P}_{} \{ m=y \mid (N,T)\} = 1-a,$$
 $$ \mathbb{P}_{} \{ m=y \mid (N,F)\} = \mathbb{P}_{} \{ m=y \mid (Y,F)\} = \beta$$
 Now we calculate the quantity $\mathbb{P}_{} \{ H_i \mid m=y , g\}$ which is the probability of a history given a $m=y$ story and an opinion. We are given that the story is $y$, thus agent $i$ considers his strategy only on $V$. This means that a fake story is shared only by action $S$ and a truthful story either by $S$ or $C$:
-$$\mathbb{P}_{} \{ H_i \mid m=y , (Y,F)\} = \mathbb{P}_{} \{ H_i \mid m=y , (N,F)\} = $$ $$ \displaystyle\prod_{k=0}^{t-1}\mathbb{P}_{} \{ A_{it}=S \mid m=y , H_i\} =S_{it}$$ 
+$$\mathbb{P}_{} \{ H_i \mid m=y , (Y,F)\} = \mathbb{P}_{} \{ H_i \mid m=y , (N,F)\} = $$ $$ \displaystyle\prod_{k=0}^{t-1}\mathbb{P}_{i} \{ A_{j_k k}=S \mid m=y , H_{j_k}\} =\prod_{k=0}^{t-1} S^i_{j_k k}$$ 
 and
-$$\mathbb{P}_{} \{ H_i \mid m=y , (Y,T)\} = \mathbb{P}_{} \{ H_i \mid m=y , (N,T)\} = $$ $$ =\displaystyle\prod_{k=0}^{t-1} [\mathbb{P}_{} \{ A_{it}=S \mid m=y , H_i\} + \mathbb{P}_{} \{ A_{it}=C \mid m=y , H_i\} ]= S_{it} +C_{it}$$
-Combining all the above equations, we can compute $q_{it}$:
+$$\mathbb{P}_{} \{ H_i \mid m=y , (Y,T)\} = \mathbb{P}_{} \{ H_i \mid m=y , (N,T)\} = $$ $$ =\displaystyle\prod_{k=0}^{t-1} [\mathbb{P}_{i} \{ A_{j_k k}=S \mid m=y , H_{j_k}\} + \mathbb{P}_{i} \{ A_{j_k k}=C \mid m=y , H_{j_k}\} ]= \prod_{k=0}^{t-1} \left(S^i_{j_k k} +C^i_{j_k k}\right)$$
+Combining all the above equations, and dividing the numerator and the denominator by $\prod_{k=0}^{t-1} (S^i_{j_k k} +C^i_{j_k k})$, we can compute $q_{it}$:
 
 \begin{align*}
 	\begin{split}
@@ -271,9 +271,13 @@ Using the above calculations we can calculate $b_{it}$ in the same way as:
 		& = \frac{\theta_i[\beta v w_{it}+a(1-v)]}{\beta v w_{it} + [a \theta_i + (1-a)(1-\theta_i)](1-v)}
 	\end{split}	
 \end{align*}
-where $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S_{ik}}{S_{ik}+C_{ik}}$, $w_{i0} = 1$ is the proportion probability that a story creates a sharing tree $G'$ that is made with $A_{it} = S$ up to round $t$ where $S_{ik}$ and $C_{ik}$ are given by definition ~\ref{def:ActionProbabilities}.
+where $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S^i_{j_k k}}{S^i_{j_k k}+C^i_{j_k k}}$, $w_{i0} = 1$, is the likelihood ratio of the sharing history $H_i$: the probability that the story reaches agent $i$ if it is fake (only blind shares, $A=S$) divided by the probability that it reaches $i$ if it is truthful (blind shares or checks, $A \in \{S,C\}$).
  
 \end{proof}
+
+\noindent\textbf{Indexing by depth.} Since $H_i$ is the path from the root to agent $i$, the index $t$ in $w_{it}$, $q_{it}$, $b_{it}$, in the action probabilities and in the thresholds that follow is the \emph{depth} of agent $i$ in the sharing tree (the length of $H_i$). On a path the depth coincides with the round; in a tree it does not, because the round counts all reactions in the whole tree. Under the first option of assumption ~\ref{assum:AgentsPerceptionOfThetas} all agents at the same depth attribute the same probabilities to their ancestors, so $w$ depends only on the depth and satisfies the recursion
+$$ w_{0}=1, \qquad w_{t+1} = w_{t}\,\frac{S_{t}}{S_{t}+C_{t}},$$
+where $S_t$ and $C_t$ are given by proposition ~\ref{prop:CloseProbabilitiesActions} evaluated at $w_t$.
 
 Throughout the sharing process, each agent acts only once and he receives the appropriate reward for his action. We define the utility of agent $i$, over his action $A$, the function $U_i(A_{it})$. Agent $i$ receives reward either if he blocks a fake story or chooses to share a truthful story. On the other hand, he receives no reward if he blocks a truthful story or shares a fake story. Finally, an agent that chooses to inspect a story, does so by paying a price. Notice that the above function is evaluated only for the variables $V$ and $A_{it}$. Collectively, the induced evaluation function is the following:
 
@@ -309,7 +313,7 @@ In figure ~\ref{fig:utilities} we have an illustration of the utility curves ove
 \includegraphics[width=.75\textwidth]{Figures/utilities.png}
 %\includegraphics[width=.75\textwidth, height=.3\textheight]{Figures/line_plot.pdf}
 
-\caption{The expected utility curves over different prior beliefs that follow a Gaussian distribution at first round. Parameters: $v=K=0.4$, $a=90\%$ and $\theta_i \sim \mathcal{N} (\mu=0.3,\sigma^2=0.09)$.}
+\caption{The expected utility curves over different prior beliefs that follow a Gaussian distribution at first round. Parameters: $v=K=0.4$, $a=90\%$, $\beta=0.5$ and $\theta_i \sim \mathcal{N} (\mu=0.3,\sigma^2=0.09)$.}
 
 \label{fig:utilities}
 \end{figure}
@@ -319,7 +323,7 @@ In figure ~\ref{fig:utilities} we have an illustration of the utility curves ove
 
 In this section we will focus on the dynamics of agents propagation and the properties of our setup, in order to help us tackle the main problem which is the optimal time that we can intervene to stop the propagation of a fake story. In order to introduce the properties, we describe each individual step of the process in a sharing tree. The proofs for theorems, propositions and lemmas that are mentioned in related work are provided in ~\ref{app:AppendixA}.
 
-At each round $t$ an agent $i$ is up to decide if he will inspect a story $m=y$ and then if he will share it via a broadcast on a group of agents, i.e. his followers.\footnote{The choice of agents that are going to react and how it affects the sharing tree and the inspection time is further studied later on this thesis.} According to his belief, he evaluates each strategy and picks the one with that maximizes his expected utility. If he decides to share the story, he broadcasts the story to the set of all its out-neighbors (i.e., his$\backslash$her followers) in the underlying social-network graph. In round $t+1$, we pick another agent to act in a sense that round $t$ is a counter that determines how many agents have reacted. On the other hand, if an agent $j$ decides to not share the story, no matter if he inspects or not, the sharing history $H_j$ is discontinued at his path. Notice that in case of paths, time and agents are equivalent in the sense that we can refer to each agent as $t$ agent that is up to act. Additionally, if an agent decides not to share the story, the whole process is discontinued while in an $m$-ary tree it stops only in the particular sub-tree whose root node decides not to share. 
+At each round $t$ an agent $i$ is up to decide if he will inspect a story $m=y$ and then if he will share it via a broadcast on a group of agents, i.e. his followers.\footnote{The choice of agents that are going to react and how it affects the sharing tree and the inspection time is further studied later on this thesis.} According to his belief, he evaluates each strategy and picks the one with that maximizes his expected utility. If he decides to share the story, he broadcasts the story to the set of all its out-neighbors (i.e., his$\backslash$her followers) in the underlying social-network graph. In round $t+1$, we pick another agent to act in a sense that round $t$ is a counter that determines how many agents have reacted. On the other hand, if an agent $j$ decides to not share the story, no matter if he inspects or not, the sharing history $H_j$ is discontinued at his path. Notice that in case of paths, time and agents are equivalent in the sense that we can refer to each agent as $t$ agent that is up to act. Additionally, if an agent decides not to share the story, the whole process is discontinued while in a $k$-ary tree it stops only in the particular sub-tree whose root node decides not to share. 
 
 \begin{figure}
 	\definecolor {processblue}{cmyk}{0.96,0,0,0}
@@ -496,9 +500,9 @@ At each round $t$ an agent $i$ is up to decide if he will inspect a story $m=y$ 
 	\label{fig:SharingProcc}
 \end{figure}
 
-Before we further continue our study, it is time to illustrate each individual step of a sharing process with an extended example. Using figure ~\ref{fig:SharingProcc}, we begin with agent $1$ with $\theta_1$ that chooses to share the story $m=y$ with his neighbors. In order to do that, evaluates his expected utility for each action and picks the appropriate that has the maximum value. In order to do so, he calculates his posterior belief. In the beginning of the process, there is no sharing history since he is the first that reacts to the story on his unique path from the source up to him (i.e. he is the root). From proposition ~\ref{prop:beliefs} we have that $q_{11}= \displaystyle\frac{\beta v w_{11}}{\beta v w_{11} + [a \theta_{1}+(1-a)(1-\theta_{1})](1-v)}$ where $w_{11}=S_0/(S_0+C_0)$ since there is no previous sharing history. Continuing with the next agent $ \theta_2$ in $(b)$ he also evaluates his own posterior belief with the expected utility and he finds that it maximizes when he chooses to share with out checking as well. The difference this time is that the sharing history of his ancestors is non trivial, thus he has to make an estimation about $w_{it}$. In order to do so, he must calculate $w_{22} = \displaystyle\prod_{k=0}^{1} \frac{S_{ik}}{S_{ik}+C_{ik}}$ which translates to the probability \textit{that a story reaches to agent $i$ without any inspection} and it is a proportion of $q_{it}$. We notice that this quantity demands the knowledge of probabilities that concern the sharing actions of previous agents in his sharing history. It is obvious that if agent $i$ knew the prior beliefs of their ancestors, then agent $i$ would have a best response strategy and the choice of action would be deterministic. Since we want to study a model that works under uncertainty, we introduce the next two assumptions:
+Before we further continue our study, it is time to illustrate each individual step of a sharing process with an extended example. Using figure ~\ref{fig:SharingProcc}, we begin with agent $1$ with $\theta_1$ that chooses to share the story $m=y$ with his neighbors. In order to do that, evaluates his expected utility for each action and picks the appropriate that has the maximum value. In order to do so, he calculates his posterior belief. In the beginning of the process, there is no sharing history since he is the first that reacts to the story on his unique path from the source up to him (i.e. he is the root). From proposition ~\ref{prop:beliefs} we have that $q_{10}= \displaystyle\frac{\beta v w_{10}}{\beta v w_{10} + [a \theta_{1}+(1-a)(1-\theta_{1})](1-v)}$ where $w_{10}=1$ since there is no previous sharing history (agent $1$ is at depth $0$). Continuing with the next agent $ \theta_2$ in $(b)$ he also evaluates his own posterior belief with the expected utility and he finds that it maximizes when he chooses to share with out checking as well. The difference this time is that the sharing history of his ancestors is non trivial, thus he has to make an estimation about $w_{it}$. In order to do so, he must calculate $w_{21} = \displaystyle\frac{S^2_{10}}{S^2_{10}+C^2_{10}}$ (agent $2$ is at depth $1$ and his only ancestor is agent $1$ at depth $0$), which is the probability that the story reaches agent $2$ if it is fake divided by the probability that it reaches him if it is truthful. We notice that this quantity demands the knowledge of probabilities that concern the sharing actions of previous agents in his sharing history. It is obvious that if agent $i$ knew the prior beliefs of their ancestors, then agent $i$ would have a best response strategy and the choice of action would be deterministic. Since we want to study a model that works under uncertainty, we introduce the next two assumptions:
 \begin{assumption}
-Aside for the parameters that we assumed in section ~\ref{sec:SharingProc} is shared throughout all agents and in order for agent to update his belief by calculating $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S_{ik}}{S_{ik}+C_{ik}}$, we have two options:
+Aside for the parameters that we assumed in section ~\ref{sec:SharingProc} is shared throughout all agents and in order for agent to update his belief by calculating $w_{it} = \displaystyle\prod_{k=0}^{t-1} \frac{S^i_{j_k k}}{S^i_{j_k k}+C^i_{j_k k}}$, we have two options:
 	\begin{itemize}
 		\item Agents presume that all prior opinions follow a normal distribution, $\theta_i \sim \mathcal{N} (\theta^*,\sigma^2)$, and $\theta^*$ is common knowledge in our social network $\forall i$.
 		\item Agents presume that all prior opinions follow a normal distribution and each agent creates his own normal distribution centralized around him such that $\theta_j \sim \mathcal{N}_i (\theta^*,\sigma^2)$ with $\theta^* = \theta_i$, $\forall j$.
@@ -532,7 +536,7 @@ where $\mathcal{F}$ is the cumulative distribution function (cdf) from where $\t
 \label{prop:CloseProbabilitiesActions}
 \end{prop}
 
-It is important to notice that in proposition ~\ref{prop:CloseProbabilitiesActions}, the formulation is independent of the cdf $\mathcal{F}$ that distribution has. In our model we assumed that tall the agents, and the platform, presume that the other agents' prior beliefs are drawn independently from a normal distribution $N(\mu,\sigma^2)$
+It is important to notice that in proposition ~\ref{prop:CloseProbabilitiesActions}, the formulation is independent of the cdf $\mathcal{F}$ that distribution has. In our model we assumed that tall the agents, and the platform, presume that the other agents' prior beliefs are drawn independently from a normal distribution $N(\mu,\sigma^2)$\footnote{Since a prior belief $\theta_i$ is a probability, the Gaussian is understood as restricted to $[0,1]$, i.e. $\mathcal{F}$ is the cdf of $N(\mu,\sigma^2)$ conditioned on $[0,1]$: $\mathcal{F}(x) = \frac{\Phi((x-\mu)/\sigma)-\Phi(-\mu/\sigma)}{\Phi((1-\mu)/\sigma)-\Phi(-\mu/\sigma)}$ for $x \in [0,1]$, $\mathcal{F}(x)=0$ for $x<0$ and $\mathcal{F}(x)=1$ for $x>1$, where $\Phi$ is the standard normal cdf. In particular, $S_{it}=1$ whenever $\overline{Z}_{it} \leq 0$, as used in proposition ~\ref{prop:cascade}.}
 
 $$\mathcal{F}(x) = \frac{1}{2} \left[1+erf\left(\frac{x-\mu}{\sigma \sqrt{2}}\right)\right]$$
 where $erf(x)$ is the error function specified in the background.
@@ -570,10 +574,15 @@ $$\overline{Z}_{it}=\displaystyle\frac{1}{2\alpha-1}\left[\frac{\beta v w_{it} (
 Proposition ~\ref{prop:ZBounds} shows that at any given time, the optimal choice of strategy that maximizes the expected utility of an agent is bounded within the above thresholds $\underline{Z}_{it}$and $ \overline{Z}_{it}$. Notice that we can slightly modify proposition ~\ref{prop:ZBounds} in a way such that they become sequences over $\theta_i$ for a given round $t$. This brings us to the next corollary: 
 
 \begin{corollary}
-	For all agents $i$, there exists thresholds with $\theta_i$ as argument such that:
-	$$ \overline{W}_{i}=\frac{1-K}{K}\frac{1-v}{v}\frac{2\alpha-1}{\beta}\left(\theta_i+\frac{1-a}{2\alpha-1}\right) < w_{it} $$
-	$$ \underline{W}_{i}=\frac{K}{1-K}\frac{1-v}{v}\frac{2\alpha-1}{\beta}\left(\theta_i+\frac{1-a}{2\alpha-1}\right) > w_{it} $$
-	equivalent to $\underline{Z}_{it} \overline{Z}_{it} \in [0,1]$ respectively.
+	For all agents $i$, define the thresholds, which depend only on $\theta_i$:
+	$$ \overline{W}_{i}=\frac{1-K}{K}\frac{1-v}{v}\frac{2\alpha-1}{\beta}\left(\theta_i+\frac{1-a}{2\alpha-1}\right),$$ $$\underline{W}_{i}=\frac{K}{1-K}\frac{1-v}{v}\frac{2\alpha-1}{\beta}\left(\theta_i+\frac{1-a}{2\alpha-1}\right),$$
+	where $\underline{W}_{i} < \overline{W}_{i}$ since $K<0.5$. Then:
+	\begin{enumerate}
+		\item If $w_{it} > \overline{W}_{i}$ (equivalently $\theta_i < \underline{Z}_{it}$) then $A_{it}=B$.
+		\item If $w_{it} < \underline{W}_{i}$ (equivalently $\theta_i > \overline{Z}_{it}$) then $A_{it}=S$.
+		\item If $\underline{W}_{i} \leq w_{it} \leq \overline{W}_{i}$ then $A_{it}=C$.
+	\end{enumerate}
+	Note that the upper threshold $\overline{W}_{i}$ corresponds to the lower threshold $\underline{Z}_{it}$ and vice versa.
 	\label{cor:AlternativeBounds}
 \end{corollary}
 The last corollary is an alternative expression of thresholds $\underline{Z}_{it}$ and $\overline{Z}_{it}$ with the advantage that they are not dependent on time $t$. With the help of corollary ~\ref{cor:AlternativeBounds}, instead monitoring the sliding window where it is formed from $\underline{Z}_{it\rightarrow \infty}, \overline{Z}_{it\rightarrow \infty}$, we can calculate the round $t$ where $w_{it_0}$ escapes out of $\underline{W}_{i}$, $ \overline{W}_{i} \in [0,1]$  thresholds. We remind that $w_{it}$ is a proportion of the actual belief, for agent $i$, that the story is fake. The sequence $w_{it} \propto q_{it}$ calculates the amount of shares that made without inspection in the process, namely $A_{it}=S$. Corollary ~\ref{cor:AlternativeBounds} is very useful for platforms mechanism in order to answer which stories are probably fake based on the propagation and we further exploit their properties in chapter ~\ref{ch:Platforms Problem}.
@@ -583,7 +592,7 @@ The last corollary is an alternative expression of thresholds $\underline{Z}_{it
 	\includegraphics[width=.75\textwidth]{Figures/Zbounds.pdf}
 	%\includegraphics[width=.75\textwidth, height=.3\textheight]{Figures/Zbounds.pdf}
 	
-	\caption{Regions (areas according to high and low thresholds) that characterize agents actions for different prior opinions in first round. Parameters: $v=K=0.4$, $a=90\%$ and $\theta_i \sim \mathcal{N} (\mu=0.3,\sigma^2=0.09)$.}
+	\caption{Regions (areas according to high and low thresholds) that characterize agents actions for different prior opinions in first round. Parameters: $v=K=0.4$, $a=90\%$, $\beta=0.5$ and $\theta_i \sim \mathcal{N} (\mu=0.3,\sigma^2=0.09)$.}
 	
 	\label{fig:boundsandAreas}
 \end{figure}
@@ -596,10 +605,12 @@ In figure ~\ref{fig:boundsandAreas}, we have a Gaussian pdf and the bounds $\und
 	\item The blue area, above $\overline{Z}$ threshold, belongs to agents with such prior opinions that they are going to share the message with no inspection.
 \end{itemize}
 
-Now we proceed, with the next proposition, by proving that those thresholds are non increasing in $t$ and also the difference $|\overline{Z}_{it} - \underline{Z}_{it}|$ is non increasing and non zero while $t \rightarrow \infty$.
+Now we proceed, with the next proposition, by proving that those thresholds are non increasing in $t$ and also the difference $|\overline{Z}_{it} - \underline{Z}_{it}|$ is non increasing. The difference is positive for every finite $t$, but it vanishes in the limit whenever $w_{it} \rightarrow 0$.
 
 \begin{prop}
-	Given an agent $j$ and thresholds $\underline{Z}_{jt}$, $ \overline{Z}_{jt} \in (0,1)$, it holds that $\underline{Z}_{jt}$ and $ \overline{Z}_{jt}$ are decreasing in $t$ as well as the difference  $|\overline{Z}_{jt} - \underline{Z}_{jt}|_{t \rightarrow \infty}$
+	Given an agent $j$, the thresholds $\underline{Z}_{jt}$ and $ \overline{Z}_{jt}$ are non increasing in $t$ (strictly decreasing as long as $C_{jk}>0$), and so is their difference
+	$$\overline{Z}_{jt} - \underline{Z}_{jt} = c\, w_{jt}, \qquad c = \frac{\beta v}{(2\alpha-1)(1-v)}\left(\frac{1-K}{K}-\frac{K}{1-K}\right) > 0.$$
+	In particular, the difference is positive for every finite $t$ and tends to $0$ whenever $w_{jt} \rightarrow 0$.
 	\label{prop:decreasingZetas}
 \end{prop}
 
@@ -617,18 +628,29 @@ Now we proceed, with the next proposition, by proving that those thresholds are 
 	 \frac{\beta v K}{(1-v)(1-K)} (w_{j(t+1)}-w_{jt})\right]=
 	$$
 	
-	$$ = \delta (w_{j(t+1)}-w_{jt})
+	$$ = c\, (w_{j(t+1)}-w_{jt})
 	$$
-	where $\delta$ is a constant such that $\delta>0$ for $K<0.5$ and $a>0.5$. Since $w_{j(t+1)}<w_{jt}$ we have that the difference is decreasing and it is non zero.
+	where $c$ is the constant of the statement, which is positive for $K<0.5$ and $a>0.5$. Since $w_{j(t+1)} \leq w_{jt}$ we have that the difference is non increasing. It is positive for every finite $t$ because $w_{jt}>0$, but it converges to $c \lim_{t} w_{jt}$, which is $0$ whenever $w_{jt} \rightarrow 0$.
 	
 	The proof is equivalent using the assumption ~\ref{assum:AgentsPerceptionOfThetas} where $S_{it}$ and $C_{it}$ are replaced by $S_{it}^j$ and $C_{it}^j$ respectively, $\forall j \in path(root,i)$.
 \end{proof}
 
 With proposition ~\ref{prop:decreasingZetas}, we have the next important corollary for the sharing process, that expands the cascading behavior in ~\cite{papanastasiou} for sharing trees.
 
-\begin{corollary}
-	Let $G'$ be a sharing tree as specified in section ~\ref{sec:SharingProc}. There exists a certain depth $h_c$ at which the best response is to share without inspect. More specifically, there is a depth $h_c$ such that $\overline{Z}_{ih_c} \leq 0$ for some agent $i$ or equivalent, $h_c = min \left\{h \mid S_{ih}=1 \text{ or } \overline{Z}_{ih_c} \leq 0\right\}$.
-\end{corollary}
+\begin{prop}
+	Let $G'$ be a sharing tree as specified in section ~\ref{sec:SharingProc}, let agents follow the first option of assumption ~\ref{assum:AgentsPerceptionOfThetas}, and let $w_h$ be the common value of $w$ at depth $h$ (the recursion above). Assume that the story keeps propagating, i.e. $S_h + C_h > 0$ for every $h$. Let
+	$$ w^* = \frac{(1-\alpha)(1-v)K}{\beta v (1-K)} $$
+	be the value of $w$ at which $\overline{Z} = 0$. Then exactly one of the following holds:
+	\begin{enumerate}
+		\item There is a finite critical depth $h_c = \min \left\{h \mid w_h \leq w^* \right\} = \min \left\{h \mid \overline{Z}_{h} \leq 0\right\}$, and every agent at depth $h \geq h_c$ shares without inspection ($S_h = 1$).
+		\item $w_h \downarrow w^*$, $\overline{Z}_h \downarrow 0$ and $S_h \rightarrow 1$ as $h \rightarrow \infty$, i.e. the cascade emerges asymptotically.
+	\end{enumerate}
+	\label{prop:cascade}
+\end{prop}
+
+\begin{proof}
+	If $w_h \leq w^*$ for some $h$, then $\underline{Z}_h < \overline{Z}_h \leq 0$, so $S_h = 1 - \mathcal{F}(\overline{Z}_h) = 1$ and $B_h = C_h = 0$. Then $w_{h+1} = w_h$ and the same holds at every deeper level, which is case 1. Otherwise $w_h > w^*$ for all $h$. The sequence $w_h$ is non increasing and bounded below, so it converges to some $L \geq w^* > 0$. Suppose $L > w^*$. Then $\overline{Z}(L) > 0$, $\underline{Z}(L) < \overline{Z}(L)$, and $\underline{Z}(L) \leq \underline{Z}(w_h) < 1$ (because $\underline{Z}$ is increasing in $w$ and $S_h + C_h > 0$). Since the distribution of priors has positive density on $[0,1]$, $C(L) = \mathcal{F}(\overline{Z}(L)) - \mathcal{F}(\underline{Z}(L)) > 0$. By continuity, $\frac{S_h}{S_h+C_h} \rightarrow \frac{S(L)}{S(L)+C(L)} < 1$, so $w_h \rightarrow 0$, which contradicts $L > 0$. Hence $L = w^*$, $\overline{Z}_h \downarrow \overline{Z}(w^*) = 0$ and $S_h = 1-\mathcal{F}(\overline{Z}_h) \rightarrow 1$, which is case 2.
+\end{proof}
 
 \begin{figure}
 	\definecolor {processblue}{cmyk}{0.96,0,0,0}
@@ -678,7 +700,7 @@ With proposition ~\ref{prop:decreasingZetas}, we have the next important corolla
 \label{fig:CriticalTime}
 \end{figure}
 
-Since each path expands as an independent experiment (agents know only how many of their predecessors shared), for each of these paths there is a certain depth that is critical. In the case of a path, where agents react in sequential manner, the round represents the number of agents that react. In other words, we have a critical agent positioned in a specific spot of the path such that, after a certain amount of reactions, at round $T_c$ the best response of $T_c + 1$ agent is to send without inspecting the story. In figure ~\ref{fig:CriticalTime} we have an example of a sharing process alongside with the propagation network. The sequence of agents $\left\{ \theta_1, \theta_2, \theta_5, \theta_{11}, \theta_15  \right\}$ reached in such depth that the quantity $w_{kT_c}$ will affect agents' belief that the story is fake, $q_{kT_c}$ that the expected response is to share the story without inspection. In other words, agents' interpretation of their depth is an increasing possibility of an existing agent that checked the story and decided to share to the subsequent agents.
+Since each path expands as an independent experiment (agents know only how many of their predecessors shared), for each of these paths there is a certain depth that is critical. In the case of a path, where agents react in sequential manner, the round represents the number of agents that react. In other words, we have a critical agent positioned in a specific spot of the path such that, after a certain amount of reactions, at round $T_c$ the best response of $T_c + 1$ agent is to send without inspecting the story. In figure ~\ref{fig:CriticalTime} we have an example of a sharing process alongside with the propagation network. The sequence of agents $\left\{ \theta_1, \theta_2, \theta_5, \theta_{11}, \theta_{15}  \right\}$ reached in such depth that the quantity $w_{kT_c}$ will affect agents' belief that the story is fake, $q_{kT_c}$ that the expected response is to share the story without inspection. In other words, agents' interpretation of their depth is an increasing possibility of an existing agent that checked the story and decided to share to the subsequent agents.
 
 One question that emerges from the above analysis is the impact of depth over agents opinion that a story is false, namely $q_{it}$.
 

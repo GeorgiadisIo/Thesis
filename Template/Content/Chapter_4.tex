@@ -41,7 +41,7 @@ As we mentioned above, the platform monitors reactions of agents, more specifica
 
 \begin{itemize}
 	\item Agents that are terminal leaves in the sharing tree are picked uniformly at random.
-	\item Agents are picked with probability $(1/m)^l$ where $m$ is the amount of children that each node have (for $m$-ary trees) and $l$ is the height of node $i$ in the sharing tree.
+	\item Agents are picked with probability $(1/k)^l$ where $k$ is the amount of children that each node have (for $k$-ary trees) and $l$ is the depth of node $i$ in the sharing tree.
 \end{itemize}
 
 \begin{figure}
@@ -81,7 +81,7 @@ As we mentioned above, the platform monitors reactions of agents, more specifica
 
 It is obvious that the first approach tends to create unbalanced trees in depth first manner. In figure ~\ref{fig:unbalancedCase} we see such a case. After the root decided to share the information, let's assume that node $\theta_2$ is picked with probability $1/3$, since we have a ternary propagation tree, tree, to react at round $2$. The set of leaves at that round, we call it frontier from now on, consists of nodes $\theta_3$, $\theta_4$ and the children of $\theta_2$, $D_{\theta_2}$. Because we assumed that agents are picked uniformly at random, hence the probability of picking a node on the frontier is now $1/(\mid \{\theta_3,\theta_4\} \cup D_{\theta_2}) \mid$, in case of our example it is $1/5$ since we have $3$ children of $\theta_2$ plus the nodes in level $1$. This implies that $\theta_2$ will probably will be picked, with probability $3/5$, rather than $\theta_3$ or $\theta_4$, with probability $2/5$. Moving forward in the next round, the probability of picking one node to react in the subtree $L$ will increase once again, making more likely an expansion of the sharing tree towards $L$.
 
-On the other hand we have the second approach where the level of each node matters, hence we have that node $i$ is picked with probability $(1/m)^l$ where $m$ is the amount of children each node is assumed to have\footnote{We are using mean field analysis in our approach with an average degree for children in our tree structure. Thus we are developing this model over $m$-ary trees.} and $l$ is the level where node $i$ belongs. This approach is used to tackle down the issue that we have with unbalanced tree when we are picking uniformly at random and also it is reasonable to say that we expect from nodes who received the story earlier to react faster than freshly activated nodes in the sharing tree.
+On the other hand we have the second approach where the level of each node matters, hence we have that node $i$ is picked with probability $(1/k)^l$ where $k$ is the amount of children each node is assumed to have\footnote{We are using mean field analysis in our approach with an average degree for children in our tree structure. Thus we are developing this model over $k$-ary trees.} and $l$ is the level where node $i$ belongs. This is a valid probability distribution over the frontier: in a full $k$-ary tree (every node that shared has exactly $k$ children) the leaves satisfy Kraft's equality $\sum_{i \text{ leaf}} k^{-l_i} = 1$. This approach is used to tackle down the issue that we have with unbalanced tree when we are picking uniformly at random and also it is reasonable to say that we expect from nodes who received the story earlier to react faster than freshly activated nodes in the sharing tree.
 
 Now that have established the role of the platform, alongside with the appropriate assumptions, we proceed with the technical part and the introduction of the optimal inspection problem. 
 
@@ -93,39 +93,58 @@ Since we assumed that inspection yields a perfect outcome, it is sufficient to f
 
 On the other hand, we have agents that are not reacting, and we cannot presume if the chose $A_{it} = C$ or $B$ as an action, as we specified in section ~\ref{sec:platformIntro}. An agent might block a story either with or without inspection and that is hidden from platform since it does not posses the exact value of $\theta$ for each agent nor it is clear if the agent inspected or plainly blocked the story. Thus it is important for the platform to estimate the probability that some agent received the story and decided to inspect and block it. Once again, this event is sufficient enough since inspection is perfect. The platform can also utilize the probability of that event and dispute the validity of that story via fact checking organizations. We assume that the intervention of the platform in the evolution of the emergent story via fact-checking comes with a cost $K_p$. Now that we established those two warning mechanisms for global check, we provide two propositions in order to calculate the probabilities of those events.
 
+\begin{definition}
+	For each action $A_{it} = \{B,C,S \}$ of an agent $i$, we define the probabilities $B_{it}^p$, $C_{it}^p$, $S_{it}^p$ that estimate the platform's perception over the probabilities $B_{it}$, $C_{it}$, $S_{it}$ for each action respectively. As in chapter ~\ref{ch:Agents Propagation Model}, the index $t$ of an agent is his depth $l_i$, and we write $B_i^p$, $C_i^p$, $S_i^p$ when the depth is clear. Under the first option of assumption ~\ref{assum:AgentsPerceptionOfThetas}, the platform computes them with the depth recursion of chapter ~\ref{ch:Agents Propagation Model} and its own distribution of priors.
+	\label{def:PlatformPerceived}
+\end{definition}
+
+Let $\mathcal{I}(T)$ be the set of internal nodes of the sharing tree $T$, i.e. the nodes that the platform has observed sharing the story. In the same way as in proposition ~\ref{prop:beliefs}, a fake story is shared only by blind sends, while a truthful story is shared by sends or checks, so $\mathbb{P}_p\{T \mid V=F\} \propto \prod_{i \in \mathcal{I}(T)} S_i^p$ and $\mathbb{P}_p\{T \mid V=T\} \propto \prod_{i \in \mathcal{I}(T)} (S_i^p + C_i^p)$. This gives the platform's belief that the story is fake.
+
+\begin{definition}
+	Ignoring for the moment the nodes that have not reacted yet, the platform's belief that the story is fake, given the sharing tree $T$, is
+	$$ q_{pT} = \mathbb{P}_{p}\{V=F \mid T, m=y\} = \frac{\beta v W_T}{\beta v W_T + \bar{a}(1-v)}, \qquad W_T = \prod_{i \in \mathcal{I}(T)} \frac{S_i^p}{S_i^p + C_i^p},$$
+	where $\bar{a} = a\bar{\theta} + (1-a)(1-\bar{\theta}) = \mathbb{P}_p\{m=y \mid V=T\}$ and $\bar{\theta} = \mathbb{E}[\theta]$ is the mean of the distribution of priors assumed by the platform, which plays the role of the platform's prior belief that $\Theta=Y$.
+	\label{def:PlatformBelief}
+\end{definition}
+
 \begin{prop}
-	Let $T$ be a sharing tree and $m=y$ is the story that propagates in $T$. Then the platform's belief there exist an agent $i$ and $A_{it}=C$ at some round $t$ in $T$, under the assumption that platform observes independent random experiments over agents, is: 
-	$$r_T = 1-\mathbb{P}_{pT} \{\forall i \in \mathcal{V}_{T}: A_{it}=S \mid H_i,m=y \} =  1 - \displaystyle \prod\limits_{\substack{k = 0 \\ i \in \mathcal{V}_{T}}}^{t-1} \mathbb{P} [A_{ik} = S_{ik}^p] $$ where $\mathcal{V}_{T}$ are the set of nodes of $T$, respectively.
+	Let $T$ be a sharing tree and $m=y$ is the story that propagates in $T$. Under the assumption that the platform treats the actions of different agents as independent, the platform's belief that at least one internal node of $T$ chose $A=C$ is:
+	\begin{align*}
+	r_T &= \mathbb{P}_{p} \{\exists i \in \mathcal{I}(T): A_{i}=C \mid T,m=y \} \\
+	&= (1-q_{pT})\left[1 - \prod_{i \in \mathcal{I}(T)} \frac{S_i^p}{S_i^p + C_i^p}\right] = (1-q_{pT})(1-W_T).
+	\end{align*}
 	\label{prop:GreenProb}
 \end{prop}
 
-Before we begin with the proof of proposition ~\ref{prop:GreenProb}, it is important to mention that time is irrelevant in that equation since we can rearrange the sequence of shares and agents id's in order. We keep the annotation of $A_{it}$ though to avoid \textit{polluting} this thesis with unnecessary notations. That being said, we only use the next definition in order to specify the platform's belief over agents' $i$ action:
-
-\begin{definition}
-	For each action $A_{it} = \{B,C,S \}$ of an agent $i$ in round $t$, we define the probabilities $B_{it}^p$, $C_{it}^p$ , $S_{it}^p$ that estimate the platform's perception over the probabilities $B_{it}$, $C_{it}$ , $S_{it}$ for each action respectively.
-\end{definition}
+Notice that time is irrelevant in that equation, since only the set of internal nodes and their depths matter.
 
 \begin{proof}{(Proposition ~\ref{prop:GreenProb})}
-	We need to calculate the probability of the event that at least one agent chose C given that we have a sharing $T$ and a story claiming $m=y$. Let this probability be $r_T$. We have that $ r_T=\mathbb{P}_{pT} \{\exists i \in \mathcal{V}_{T}: A_{it}=C \mid T,m=y \} = 1-\mathbb{P}_{pT} \{\forall i \in \mathcal{V}_{T}: A_{it}=S \mid T,m=y \}$. The last equality is equivalent, since the worst case scenario is that none inspected the story and chose to share, in other words $A_{it}=S$, $\forall i \in  \mathcal{V}_{T}$. Since we assumed that events are independent the probability $r_T$ is the product of all those independent experiments, thus $ r_T = 1-\mathbb{P}_{pT} \{\forall i \in \mathcal{V}_{T}: A_{it}=S \mid T,m=y \} \approx 1 - S_{00}^p S_{11}^p S_{22}^p . . .S_{i(t-1)}^p$ where we rearranged agents id's to match the round at where they reacted throughout the propagation process due to the fact that actions are calculated independently. Thus we have that $r_T =  1 - \displaystyle \prod\limits_{\substack{k = 0 \\ i \in \mathcal{V}_{T}}}^{t-1} \mathbb{P} [A_{ik} = S_{ik}^p]$, where $S_{ik}^p$ is platform's perceived value that agent $i$ chose $S$ in round $t$. 
+	We condition on the validity of the story. If $V=F$, an agent who checked the story found it fake and did not share it, so no internal node can have chosen $C$ and $\mathbb{P}_p\{\exists i \in \mathcal{I}(T): A_i = C \mid T, V=F\} = 0$. If $V=T$, every internal node shared the story either blindly or after a check, so, given that it shared, it checked with probability $\frac{C_i^p}{S_i^p+C_i^p}$, independently of the other nodes. Hence $\mathbb{P}_p\{\exists i \in \mathcal{I}(T): A_i = C \mid T, V=T\} = 1 - \prod_{i \in \mathcal{I}(T)} \frac{S_i^p}{S_i^p+C_i^p}$. By the law of total probability, with $\mathbb{P}_p\{V=T \mid T, m=y\} = 1-q_{pT}$, we obtain the claim. Note that the probabilities must be conditioned on the fact that the internal nodes were observed sharing: using the unconditional probabilities $S_i^p$ in place of $\frac{S_i^p}{S_i^p+C_i^p}$ would overestimate $r_T$.
 \end{proof}
-This value is the platform's posterior belief, just before the $t$-th round of sharing, that at least one of the internal nodes actually conducted a check. Additionally, the above calculation provides us with a warning indicator that approximates the approach followed in ~\cite{papanastasiou}, where platform has a normalized belief $q_p$ that a story is fake, based on the evolution of a sharing process in a path. This approach cannot be used in the case where we have a tree structure since there are nodes that we are unsure of their reaction. To further understand this issue, let's assume that we have an $m$-ary tree and there is a node in first level that did not react after $m+t_0$ rounds. If the value of $t_0$ is large enough at a point where the process evolved in lower depths, then it is safe to assume that agent $i$ either rejected the story by choosing $B$ or inspected the story and disclosed it's validity with $C$. It is obvious that there is a challenge in order to calculate this probability since we need to take into account the fact that the agent's reaction concerning shares are partially hidden. The next proposition calculates the existence of such an agent, more specifically, the probability that at least one agent inspected the story and found it fake.
+This value is the platform's posterior belief, just before the $t$-th round of sharing, that at least one of the internal nodes actually conducted a check (and hence, since checks are perfect, that the story is truthful). The belief $q_{pT}$ extends the normalized belief $q_p$ of ~\cite{papanastasiou}, where the sharing process evolves on a path, to trees. In a tree, however, it does not use all the available information, since there are nodes whose reaction we are unsure of. To further understand this issue, let's assume that we have a $k$-ary tree and there is a node in first level that did not react after $k+t_0$ rounds. If the value of $t_0$ is large enough at a point where the process evolved in lower depths, then it is safe to assume that agent $i$ either rejected the story by choosing $B$ or inspected the story and disclosed it's validity with $C$. It is obvious that there is a challenge in order to calculate this probability since we need to take into account the fact that the agent's reaction concerning shares are partially hidden. The next proposition calculates the existence of such an agent, more specifically, the probability that at least one agent inspected the story and found it fake.
 
 \begin{prop}
-	Let $T$ be an $k$-ary sharing tree and $m=y$ is the story that propagates in $T$. Then the platform's belief that a terminal node $i$ blocked the story $m$ by inspecting it, $A_{it}=C$, in round $t$ is:
-	$$ n_{it} =  [1-(1/k)^{l_i}]^{t-t_i} (1/k)^{l_i} \frac{C_{it}^p}{B_{it}^p+C_{it}^p}$$
-	where $l_i$ is the level of node $i$ in $T$ and $t_i$ is the round where $i$ received the story.
+	Let $T$ be a $k$-ary sharing tree and $m=y$ is the story that propagates in $T$. Let $i$ be a node at level $l_i$ that became a candidate to react at round $t_i$ and has not shared the story up to round $t$. Let $p_i = (1/k)^{l_i}$, let $s = t-t_i+1$ be the number of rounds in which $i$ has been a candidate, let $\pi_i = 1-(1-p_i)^{s}$, and let $q = q_{pT}$. Then the platform's belief that node $i$ was picked, inspected the story ($A_{i}=C$) and blocked it is:
+	$$ n_{it} = \frac{q\, \pi_i C_i^p}{q\left[(1-\pi_i) + \pi_i (B_i^p + C_i^p)\right] + (1-q)\left[(1-\pi_i) + \pi_i B_i^p\right]}.$$
+	\label{prop:RedProb}
 \end{prop}
 
 \begin{proof}
-	Let $i$ be a random node of $T$ and $l_i > 0$ \footnote{We do not bother proving the proposition for root since it holds trivially.} its' depth in it. We will prove the claim by induction over $t-t_i$. For $t-t_i = 0$, which means after the first time that node $i$ was candidate to react, there are to cases:
-	\begin{itemize}
-		\item With probability $1-(1/k)^{l_i}$, node $i$ it is not picked to react at current round.
-		\item With probability $(1/k)^{l_i}$, node $i$ reacts in that round.
-	\end{itemize} 
-In case where the node is picked to react, the probability that this node will inspect the story and then decide to block it because it is fake, is equal to $\frac{C_{it}^p}{B_{it}^p+C_{it}^p}$. Thus we have that: $$n_{i,t_i} = (1/k)^{l_i} \frac{C_{it}^p}{B_{it}^p+C_{it}^p}$$
-after the first round that $i$ was candidate to react and it was picked for that round. On the other hand, if we move at the next round where $i$ is once again candidate to react, then the probability that he will react in $t-t_i = 1$ is: $$n_{i,t_i+1} = P\{\text{did not react in previous round\} P\{ \text{reacts in t round with C}\}} = $$
-$$[1-(1/k)^{l_i}] (1/k)^{l_i} \frac{C_{it}^p}{B_{it}^p+C_{it}^p}$$ Assuming the claim holds for $t-t_i$, we can easily prove that it holds for $t-t_i+1$ as well.
+	In every round in which $i$ is a candidate, it is picked with probability $p_i$, so the probability that it has been picked at least once in $s$ rounds is $\pi_i = 1-(1-p_i)^s$. (The probability $(1-p_i)^{s-1}p_i$ that $i$ is picked \emph{exactly} at round $t$ is not the event we need.) Let $O_i$ be the observed event that $i$ has not shared up to round $t$. If $i$ has not been picked yet, $O_i$ holds whatever the validity of the story. If $i$ has been picked and $V=F$, it does not share when it blocks ($B$) or when it checks ($C$), since a perfect check reveals that the story is fake; thus $\mathbb{P}\{O_i \mid \text{picked}, V=F\} = B_i^p + C_i^p$ and $\mathbb{P}\{A_i = C, O_i \mid \text{picked}, V=F\} = C_i^p$. If $i$ has been picked and $V=T$, a check leads to sharing, so $\mathbb{P}\{O_i \mid \text{picked}, V=T\} = B_i^p$ and $\mathbb{P}\{A_i = C, O_i \mid \text{picked}, V=T\} = 0$. Hence
+	\begin{align*}
+	\mathbb{P}\{A_i = C, O_i\} &= q\,\pi_i C_i^p, \\
+	\mathbb{P}\{O_i\} &= q\left[(1-\pi_i) + \pi_i (B_i^p + C_i^p)\right] + (1-q)\left[(1-\pi_i) + \pi_i B_i^p\right],
+	\end{align*}
+	and $n_{it} = \mathbb{P}\{A_i = C \mid O_i\}$ is their ratio.
 \end{proof}
+
+\noindent\textbf{Combining the evidence of silent nodes.} The event $O_i$ is itself evidence about the validity of the story, with likelihood ratio
+$$\Lambda_i = \frac{\mathbb{P}\{O_i \mid V=F\}}{\mathbb{P}\{O_i \mid V=T\}} = \frac{(1-\pi_i) + \pi_i (B_i^p + C_i^p)}{(1-\pi_i) + \pi_i B_i^p} \geq 1 .$$
+Treating the picks of different nodes as independent, the platform can therefore use all the frontier $\mathcal{L}$ of silent nodes and update its belief to
+$$ q^*_{pT} = \frac{\beta v W_T \prod_{i \in \mathcal{L}} \Lambda_i}{\beta v W_T \prod_{i \in \mathcal{L}} \Lambda_i + \bar{a}(1-v)}.$$
+The events "node $i$ checked and blocked" for different silent nodes are not independent, since all of them can happen only if $V=F$. Hence the probability that at least one silent node checked and blocked the story is not $1-\prod_i(1-n_{it})$, but
+$$ \mathbb{P}_p\{\exists i \in \mathcal{L}: A_i=C \mid T, \{O_i\}\} = q^*_{pT} \left[1 - \prod_{i \in \mathcal{L}} \left(1 - \frac{\pi_i C_i^p}{(1-\pi_i) + \pi_i (B_i^p + C_i^p)}\right)\right].$$
+Both warning indicators, $r_T$ and this probability, are thus functions of a single posterior belief of the platform, which is the quantity that we use in the next section.
 
 \section{Optimization Criterion for Inspection Time}
 \label{sec:optimize}
@@ -134,14 +153,13 @@ In this section we develop an optimization criterion based on utility maximizing
 
 In order to develop a criterion to calculated the existence of an optimal time to interrupt the process in order to avoid further damage that un checked shares will cause, we develop a utility maximizing scheme. We assume that if the story is fake, then for each successful share platform receives penalty $P$. For each successful share of a truthful story, the platform will receive a discounted reward $R$, with a discount factor $\delta < 1$ that is affected by the depth of the sharing process. The discount factor rationalization is that freshly shares are more relevant in order to form an opinion over the validity of our story. If platform decides to intervene in order to check the validity of a story, this action occurs with a cost $K_p$, and the this decision is once and for all. This means that after the announcement of the results, we have two cases. If the current story is fake, then the process ends with the appropriate penalties for each share, while if it is truthful, an information cascade triggers and platform will collect all future discounted rewards. 
 
-Platform determines its' policy by estimating the utility of the sharing tree and the option of inspecting or not is viable respectively. At each round $t$, the process already created a sharing tree $T$. Therefore, we have an \textit{observed} utility that either we will receive penalty if the story is fake or collect reward otherwise. We define the utility that platform gains, for each agent $i$ in round $t$, as:
+Platform determines its' policy by estimating the utility of the sharing tree and the option of inspecting or not is viable respectively. At each round $t$, the process already created a sharing tree $T$. Therefore, we have an \textit{observed} utility that either we will receive penalty if the story is fake or collect reward otherwise. We define the utility that platform gains for each observed share, i.e. for each internal node $i \in \mathcal{I}(T)$, as:
 
 \begin{equation}
-g_{pT} (V) = 
+g_{pT} = 
 \begin{cases}
-P, & \text{w.p. } S_{it}q_{pT} \textit{ if } V=F \\
-R, & \text{w.p. } (S_{it}+C_{it})q_{pT} \textit{ if } V=T\\
-0, & \text{else} \\
+P, & \text{w.p. } q_{pT} \text{ (the story is fake)} \\
+R, & \text{w.p. } 1-q_{pT} \text{ (the story is truthful)} \\
 \end{cases}
 \label{eq:platUtility}
 \end{equation}
@@ -150,35 +168,32 @@ Assuming that platforms belief, that the story is fake, is $q_{pT}$, we have the
 
 \begin{lemma}
 	The expected observed discounted utility that platform gains from a sharing tree $T$ is:
-	$$ O_{p}(T) = \sum_{i \in \mathcal{V}_{T}}  \delta^{l_i} \left[ P ( S_{it}^p q_{pT} ) + R ( S_{it}^p+C_{it}^p)q_{pT}  \right]$$ where $l_i$ is the depth that agent $i$ belongs and $\mathcal{V}_{T}$ is the set of nodes/agents that belong in $T$.
+	$$ O_{p}(T) = \sum_{i \in \mathcal{I}(T)}  \delta^{l_i} \left[ P q_{pT} + R (1-q_{pT})  \right]$$ where $l_i$ is the depth that agent $i$ belongs and $\mathcal{I}(T)$ is the set of internal nodes of $T$ (the agents that have been observed sharing).
 \end{lemma} 
 
 \begin{proof}
-	Similarly to proposition ~\ref{prop:ExpUtility}, we have that:
-	$$ O_{p}(T) =  \mathbb{E} [g_{pT} (V)]_{\forall i \in \mathcal{V}_{T}, V \in \{T,F \}}  $$
-	Thus, for each internal node that we already observed its reaction, we receive a discounted reward in case it successfully shared the story. In case an internal node shares a fake story, and assuming platform's belief that the story is fake equals to $q_{pT}$, it comes with penalty $P$. According to equation ~\ref{eq:platUtility}:
-	$$ O_{p}(T) =  \mathbb{E} [g_{pT} (V)]_{\forall i \in \mathcal{V}_{T}, V \in \{T,F \}} = \sum_{i \in \mathcal{V}_{T}}  \delta^{l_i} \left[ p ( S_{it}^p q_{pT} ) + r ( S_{it}^p+C_{it}^p)q_{pT}  \right]$$
-	 
+	Similarly to proposition ~\ref{prop:ExpUtility}, we take the expectation of equation ~\ref{eq:platUtility} over the validity of the story. Every internal node has already been observed sharing, so its share is certain and must not be weighted again by $S_i^p$ or $S_i^p+C_i^p$. If the story is fake (probability $q_{pT}$) the share comes with penalty $P$, and if it is truthful (probability $1-q_{pT}$) with reward $R$, discounted by $\delta^{l_i}$. Summing over the internal nodes:
+	$$ O_{p}(T) =  \sum_{i \in \mathcal{I}(T)} \delta^{l_i}\, \mathbb{E} [g_{pT}] = \sum_{i \in \mathcal{I}(T)}  \delta^{l_i} \left[ P q_{pT} + R (1-q_{pT})  \right].$$
 \end{proof}
 
-Let's assume that we observe a sharing tree $T$ and define the frontier $\mathcal{F}$, that is a subgraph of $T$, as those nodes that are leaves of $T$ (candidates to react). Then we can calculate the expected utility that we will gain with the addition/s of nodes that belong in frontier. Let's assume that node $j$ will react and enter in the sharing tree such $T \cup \{j\}$. In worst case scenario, where the story is fake, we expect from the same tree, a penalty for each descendant of $j$. We have two possible policies, to make a global check, annotated as $\mathcal{C}$, and collect reward/penalty or to let the process continue, annotated as $\mathcal{E}$, and reevaluate the expected utility once again. If the platforms' belief that the story is fake equals to $q_{pT}$ then the expected discounted utility gained from subtree $T'$ if platform chooses to global check, is: 
+Let's assume that we observe a sharing tree $T$ and define the frontier $\mathcal{L}$, that is a subgraph of $T$, as those nodes that are leaves of $T$ (candidates to react). Then we can calculate the expected utility that we will gain with the addition/s of nodes that belong in frontier. Let's assume that node $j$ will react and enter in the sharing tree such $T \cup \{j\}$. In worst case scenario, where the story is fake, we expect from the same tree, a penalty for each descendant of $j$. We have two possible policies, to make a global check, annotated as $\mathcal{C}$, and collect reward/penalty or to let the process continue, annotated as $\mathcal{E}$, and reevaluate the expected utility once again. If the platforms' belief that the story is fake equals to $q_{pT}$ then the expected discounted utility gained from subtree $T'$ if platform chooses to global check, is: 
 $$ (\delta^{l_i} R + \delta^{l_i+1} k R + \delta^{l_i+2} k^2 R+...) (1-q_{pT}) - K_p $$
 where $K_p$ is the negative utility gained because the cost of inspection. If $\delta k <1 $ we conclude that:
 $$ U_{\mathcal{C}} =\delta^{l_i} (R+ \delta k R+\delta^2 k^2 R+...)(1-q_{pT}) - K_p = \delta^{l_i}(1-q_{pT}) \frac{R}{1-\delta k}-K_p$$
-Observe that this is the anticipated utility gained only by one agent $j \in \mathcal{F}$. If we want to in account every other agent $j$ in frontier we sum up the anticipated costs and we have:
+Observe that this is the anticipated utility gained only by one agent $j \in \mathcal{L}$. If we want to in account every other agent $j$ in frontier we sum up the anticipated costs and we have:
 
-$$ U_{\mathcal{C}} = \sum_{j \in \mathcal{F}} \delta^{l_j+t}(1-q_{pT}) \frac{R}{1-\delta k}-K_p$$
+$$ U_{\mathcal{C}} = \sum_{j \in \mathcal{L}} \delta^{l_j}(1-q_{pT}) \frac{R}{1-\delta k}-K_p$$
 
 Now let us discuss the utility that the platform will receive if it decides that it will not intercept the sharing process. According to that strategy, $\mathcal{E}$, we have the next probable outcomes:
 
 \begin{itemize}
-	\item With probability $C_{it}$, agent $i$ checks and decide to only share a truthful story and platform collects reward.
+	\item With probability $(1-q_{pT}) C_{it}$, agent $i$ checks a truthful story, shares it, and platform collects reward (if the story is fake, a check leads to blocking and no utility).
 	\item With probability $(1-q_{pT}) S_{it}$, agent $i$ shares a truthful story and platform collects reward.
 	\item With probability $q_{pT} S_{it}$, agent $i$ shares a fake story and platform receives penalty.
 \end{itemize}
 
 Then, the utility we gain from agent $i$, if the platform decides to $\mathcal{E}$, is given by the equation bellow:
-$$C_{it}(1-q_{pt})R + S_{it}(1-q_{pT})R + S_{it} q_{pT} P$$
+$$C_{it}(1-q_{pT})R + S_{it}(1-q_{pT})R + S_{it} q_{pT} P$$
 Observe that the reaction of agent $i$ creates a subtree $T'$ with node $i$ as root. Then we have the recursive formula for the discounted anticipated utility that will grow exponentially and make the calculations complex. It is obvious that it is not feasible to calculate the utility that way for two main reasons. First reason is the complexity of calculations and the fact that is hard to find a closed form type for that expected utility in order to maximize it. Secondly, the platform's belief is changing while the depth increases and this formula should recalculate $q_{pT} $ at each step which increases the complexity even more.
 
 In order to deal with that problem, we propose the next approximation method. Suppose that platform decided already the validity of the story at round $t$. Then we have two probable cases where:
@@ -187,19 +202,19 @@ In order to deal with that problem, we propose the next approximation method. Su
 	\item The story is fake with probability $q_{pT}$ and platform chooses strategy $\mathcal{E}$.
 	\item The story is true, following the same strategy.
 \end{itemize}
-This modification simplifies the calculations by breaking down the problem in two different cases. Let us see what happens in the case where platform decides that the story is fake. There is  only one way that fake stories will propagate after the platform decides to let the propagation evolve and it is only if an agent decides to share without check, namely $S_{ih}$. Notice that if he decided to check the story given that platform believes it is fake, implies that the agent will discontinue the propagation. So we have that the utility in that case is:
-$$ \sum_{t=0}^\infty \delta^{l_j+t} \left[ S_{l_j+t} k^t P \right] $$
-where $l_j$ is the depth that agent $j$ belongs, $\mathcal{T}_j$ is the subtree, rooted on agent $j$ that belongs in frontier and $\delta$ is the discount factor. If the platform decides that a story is true over a propagation tree $T$, then the story propagates with two ways. A story can be sent to the next level in the tree with $S$ or $C$ action since it is true and agents even when fact-checking it, will share it. Therefore, the probability that a story is shared equals to $(1-B_{it})$. This observation simplifies things since it is easier to express the monotonicity of the expression bellow. For that policy, we have that the next equation that expresses that utility:
+This modification simplifies the calculations by breaking down the problem in two different cases. Let us see what happens in the case where platform decides that the story is fake. There is  only one way that fake stories will propagate after the platform decides to let the propagation evolve and it is only if an agent decides to share without check, namely $S_{ih}$. Notice that if he decided to check the story given that platform believes it is fake, implies that the agent will discontinue the propagation. A node $s$ levels below $j$ shares the fake story only if it and every node on the chain from $j$ to it chose $S$, so we have that the utility in that case is:
+$$ \sum_{s=0}^\infty \delta^{l_j+s} k^s P \prod_{r=0}^{s} S_{l_j+r} $$
+where $l_j$ is the depth that agent $j$ belongs, $\mathcal{T}_j$ is the subtree, rooted on agent $j$ that belongs in frontier and $\delta$ is the discount factor. If the platform decides that a story is true over a propagation tree $T$, then the story propagates with two ways. A story can be sent to the next level in the tree with $S$ or $C$ action since it is true and agents even when fact-checking it, will share it. Therefore, the probability that a node shares the story, given that it received it, equals to $(1-B_{it})$, and a node $s$ levels below $j$ shares it with probability $\prod_{r=0}^{s} (1-B_{l_j+r})$. This observation simplifies things since it is easier to express the monotonicity of the expression bellow. For that policy, we have that the next equation that expresses that utility:
 
-$$ U_t^A = \sum_{t=0}^\infty \delta^{l_j+t} \left[ (1-B_{l_j+t}) k^t R  \right]$$where $\mathcal{T}_j$ is the subtree, rooted on agent $j$ that belongs in frontier.
+$$ U_t^A = \sum_{s=0}^\infty \delta^{l_j+s} k^s R \prod_{r=0}^{s} (1-B_{l_j+r})$$where $\mathcal{T}_j$ is the subtree, rooted on agent $j$ that belongs in frontier.
 Now we are ready to collect those expressions in the next proposition that gives a formula for the platforms utility if it lets the propagation evolve.
 
 
 \begin{prop}
-	The anticipated utility that platform gains if it decided to let the news sharing process evolve, for an agent $ j \in \mathcal{F}$ in frontier is:
+	The anticipated utility that platform gains if it decided to let the news sharing process evolve, for an agent $ j \in \mathcal{L}$ in frontier is:
 	
-	$$ U_f^A = \sum_{t=0}^\infty \delta^{l_j+t} \left[ S_{l_j+t} k^t P \right] $$for fake stories and
-	 $$ U_t^A =\sum_{t=0}^\infty \delta^{l_j+t} \left[ (1-B_{l_j+t}) k^t R  \right]$$for truthful.
+	$$ U_f^A(j) = \sum_{s=0}^\infty \delta^{l_j+s} k^s P \prod_{r=0}^{s} S_{l_j+r} $$for fake stories and
+	 $$ U_t^A(j) =\sum_{s=0}^\infty \delta^{l_j+s} k^s R \prod_{r=0}^{s} (1-B_{l_j+r})$$for truthful.
 \end{prop} 
 Both of the above values will express the utility the platform gains for each agent for a sub-tree created in the frontier, rooted at agent $j$. This means we get the appropriate utility from agent $j$, discounted by $\delta^{l_j}$, plus the corresponding discounted utility of his $k$ descendants and so on. Before we find the boundaries, we collect the above quantities in order to form the final expression of the platforms expected discounted utility:
 $$ U_p = O_p (T) + A_p (T)$$
@@ -214,27 +229,59 @@ U_p(T) =
 \end{cases}
 \label{eq:utilsPlat}
 \end{equation}
+where $U_{\mathcal{C}}(T)$ is the anticipated utility of a global check given above and
+$$ U_{\mathcal{E}}(T) = \sum_{j \in \mathcal{L}} \left[ q_{pT}\, U_f^A(j) + (1-q_{pT})\, U_t^A(j) \right]$$
+is the anticipated utility of letting the process evolve. The observed utility $O_p(T)$ appears in both cases, so the platform's choice depends only on the sign of $U_{\mathcal{C}}(T) - U_{\mathcal{E}}(T)$.
 
 
 Now remains the issue of limits. As it was previously mentioned, for each agent in the frontier, in order to calculate the anticipated utility we have to calculate the probabilities of $S$ and $B$ indefinitely. In order to deal with that, we need convergence for $U_f^A$ and $U_t^A$. The next proposition uses the monotinicity of probabilities $S$ and $B$ in order to bound those values.
 
 \begin{prop}
-	For the anticipated utilities over fake and truthful news respectively, it holds that:
-	$$ U_f^A  < \delta^{l_j} S_{l_j} \frac{P}{1-\delta k} = \overline{U}_f^A$$for fake stories and
-	$$ \delta^{l_j}(1-B_{l_j}) \frac{R}{1-\delta k} = \underline{U}_t^A < U_t^A  $$for truthful, where $j$ is the corresponding root agent that belongs in frontier.
+	Let $P<0<R$ and $\delta k<1$. For every agent $j$ in the frontier $\mathcal{L}$, the anticipated utilities over fake and truthful news respectively satisfy:
+	$$ \underline{U}_f^A(j) = \delta^{l_j} \frac{P}{1-\delta k} \;\leq\; U_f^A(j) \;\leq\; \delta^{l_j} \frac{P\, S_{l_j}}{1-\delta k S_{l_j}} = \overline{U}_f^A(j)$$
+	for fake stories and
+	$$ \underline{U}_t^A(j) = \delta^{l_j} \frac{R\,(1-B_{l_j})}{1-\delta k (1-B_{l_j})} \;\leq\; U_t^A(j) \;\leq\; \delta^{l_j} \frac{R}{1-\delta k} = \overline{U}_t^A(j)$$
+	for truthful, where $j$ is the corresponding root agent that belongs in frontier.
 	\label{prop:firstThresholds}
 \end{prop}
 
 \begin{proof}
-	We have from corollary ~\ref{cor:SBBOUNDS} that $S_{l_j}$ probability is increasing in depth ${l_j}$, thus we have that $(S_{l_j} < S_{l_i}$ in every level $l_i$ lower than $l_j$. Thus we have that:
-	
-	$$ U_f^A = \delta^{l_j} (P S_{(l_j)} + \delta k PS_{(l_j + 1)} +\delta^2 k^2 P S_{(l_j + 2)}+...) < $$ $$ \delta^{l_j} (P S_{(l_j)} + \delta k PS_{(l_j)}+\delta^2 k^2 P S_{j(l_j)}+...) = \delta^{l_j}S_{l_j} \frac{P}{1-\delta k}$$when $P<0$
-	
-	Respectively, we have that $B$ is decreasing in depth. Thus $(1-B_{l_i}) > (1-B_{l_j})$ for every level $l_j$ lower than $l_i$. In similar manner we can restrict, the anticipated utility for the case a true story, such that:
-	
-	$$U_t^A = \delta^{l_j} (R (1-B_{(l_j)}) + \delta k R (1-B_{j(l_j + 1)}) +\delta^2 k^2 R (1-B_{(l_j + 2)})+...) > $$ $$ \delta^{l_j} (R (1-B_{(l_j)}) + \delta k R(1-B_{(l_j)}) +\delta^2 k^2 R (1-B_{j(l_j)}) +...) = \delta^{l_j}(1-B_{l_j}) \frac{R}{1-\delta k} $$ 	
+	By proposition ~\ref{prop:decreasingZetas} the thresholds $\underline{Z}$ and $\overline{Z}$ are non increasing in depth, so $S = 1-\mathcal{F}(\overline{Z})$ is non decreasing and $B = \mathcal{F}(\underline{Z})$ is non increasing in depth (the same holds for the platform's perceived probabilities). Hence, for every $s \geq 0$,
+	$$ S_{l_j}^{s+1} \leq \prod_{r=0}^{s} S_{l_j+r} \leq 1 \qquad \text{and} \qquad (1-B_{l_j})^{s+1} \leq \prod_{r=0}^{s} (1-B_{l_j+r}) \leq 1 .$$
+	Multiplying by $\delta^{l_j} (\delta k)^s P$, which is negative and reverses the inequalities, and summing over $s$:
+	$$ \delta^{l_j} P \sum_{s=0}^\infty (\delta k)^s \leq U_f^A(j) \leq \delta^{l_j} P S_{l_j} \sum_{s=0}^\infty (\delta k S_{l_j})^s ,$$
+	which gives the bounds for $U_f^A$. Multiplying by $\delta^{l_j} (\delta k)^s R > 0$ and summing:
+	$$ \delta^{l_j} R (1-B_{l_j}) \sum_{s=0}^\infty \left(\delta k (1-B_{l_j})\right)^s \leq U_t^A(j) \leq \delta^{l_j} R \sum_{s=0}^\infty (\delta k)^s ,$$
+	which gives the bounds for $U_t^A$. All the geometric series converge because $\delta k S_{l_j} \leq \delta k < 1$ and $\delta k (1-B_{l_j}) \leq \delta k < 1$.
 \end{proof}
-In the last proposition, we use the probabilities of root $j$ in the frontier, in order to bound the geometric series. This is an important step, which will help in advance to find a closed type equation for the anticipated utility. This allows the platform to make a better prediction instead of letting the process continue up to the point that agents propagation process arrive at some depth $T_c$ where they all choose to share.
+In the last proposition, we use the probabilities of root $j$ in the frontier, in order to bound the geometric series. This is an important step, which gives closed form bounds for the anticipated utility. Combining them gives a decision rule that allows the platform to intervene instead of letting the process continue up to the point that agents propagation process arrive at the critical depth $h_c$ (proposition ~\ref{prop:cascade}) where they all choose to share.
+
+\begin{theorem}
+	Let $P<0<R$ and $\delta k<1$, let $T$ be the current sharing tree with frontier $\mathcal{L}$, and let $q = q_{pT}$ (or $q^*_{pT}$, if the platform also uses the evidence of silent nodes). Then:
+	\begin{enumerate}
+		\item (Sufficient condition) If
+		$$ K_p \;\leq\; q \sum_{j \in \mathcal{L}} \delta^{l_j} \frac{|P|\, S_{l_j}}{1-\delta k S_{l_j}},$$
+		then $U_{\mathcal{C}}(T) \geq U_{\mathcal{E}}(T)$, i.e. a global check is at least as profitable as letting the process evolve.
+		\item (Necessary condition) If $U_{\mathcal{C}}(T) \geq U_{\mathcal{E}}(T)$, then
+		$$ K_p \;\leq\; \sum_{j \in \mathcal{L}} \delta^{l_j} \left[ q \frac{|P|}{1-\delta k} + (1-q) R \left( \frac{1}{1-\delta k} - \frac{1-B_{l_j}}{1-\delta k (1-B_{l_j})} \right) \right].$$
+	\end{enumerate}
+	Therefore the platform inspects at the first round at which condition 1 holds, and it never needs to inspect while condition 2 fails.
+	\label{thm:InspectionRule}
+\end{theorem}
+
+\begin{proof}
+	We have
+	$$ U_{\mathcal{C}}(T) - U_{\mathcal{E}}(T) = \sum_{j \in \mathcal{L}} \delta^{l_j} (1-q) \frac{R}{1-\delta k} - K_p - \sum_{j \in \mathcal{L}} \left[ q\, U_f^A(j) + (1-q)\, U_t^A(j) \right].$$
+	Replacing $U_f^A(j)$ and $U_t^A(j)$ by their upper bounds from proposition ~\ref{prop:firstThresholds} gives a lower bound of the difference. The upper bound $\overline{U}_t^A(j)$ cancels with the reward term of the global check, and we get
+	$$ U_{\mathcal{C}}(T) - U_{\mathcal{E}}(T) \geq q \sum_{j \in \mathcal{L}} \delta^{l_j} \frac{|P|\, S_{l_j}}{1-\delta k S_{l_j}} - K_p ,$$
+	which proves the first claim. Replacing them by their lower bounds gives an upper bound of the difference,
+	$$ U_{\mathcal{C}}(T) - U_{\mathcal{E}}(T) \leq \sum_{j \in \mathcal{L}} \delta^{l_j} \left[ q \frac{|P|}{1-\delta k} + (1-q) R \left( \frac{1}{1-\delta k} - \frac{1-B_{l_j}}{1-\delta k (1-B_{l_j})} \right) \right] - K_p ,$$
+	which must be non negative whenever $U_{\mathcal{C}}(T) \geq U_{\mathcal{E}}(T)$, proving the second claim.
+\end{proof}
+
+Condition 1 has a simple interpretation: the platform should inspect as soon as the expected penalty that it avoids by stopping a possibly fake story is at least the cost of the inspection. The reward side never favours waiting, because a truthful story that is confirmed by the global check triggers a full cascade, which collects at least the reward of a story left to evolve.
+
+\noindent\textbf{Remark (myopic rule).} The utility $U_{\mathcal{E}}$ assumes that, if the platform does not inspect now, it never inspects later. The true value of waiting includes the option to inspect at a later round and is therefore at least $U_{\mathcal{E}}$. Hence theorem ~\ref{thm:InspectionRule} is a one-step look-ahead (myopic) rule for what is, in general, an optimal stopping problem, and it may inspect earlier than an optimal policy would. The rule also relies on the assumption $\delta k<1$, which, e.g. for binary trees, requires $\delta<0.5$.
 
 \iffalse
 The next proposition calculates upper and lower thresholds for the values $U_f^A$ and $U_t^A$ respectively. Those values and their existence depends on the starting state of the process and the perceived values of proposition ~\ref{prop:ZBounds}. Additionally, those bounds reduce the complexity of the calculations, since we do not go further in each subtree, in order to calculate the probabilities $B_{it},C_{it},S_{it}$.
@@ -313,11 +360,11 @@ Notice that the above boundaries are not that tight in terms of how they enclose
 \end{figure}
 
 In order to choose policy, we can restrict the calculation on future rewards/penalties and the total inspection cost. Based on the two policies we can compare the anticipated utility for both of them and find the first round where the sign changes. Therefore, it is sufficient to observe the anticipated utility, for both policies, in order to decide whether to terminate the process. If begin at round $t=0$, where the first agent, $1$ with $\theta_1$, has already reacted and we have to calculate the anticipated utility that platform will gain from his children. We assume that the average neighbor size is $k=2$. Then we have that:
-$$U_p (T) = O_p (T) + A_p (T) = O_{p}(\{\theta_1\})  + A_p(\{\theta_1\})$$where in that case the $T$ consists only the first node $\theta_1$ and $A_p(\{\theta_1\}) = U_{\mathcal{E}} - U_{\mathcal{C}}$.
+$$U_p (T) = O_p (T) + A_p (T) = O_{p}(\{\theta_1\})  + A_p(\{\theta_1\})$$where in that case the $T$ consists only the first node $\theta_1$ and $A_p(\{\theta_1\})$ equals $U_{\mathcal{C}}$ or $U_{\mathcal{E}}$, depending on the policy.
 	
-Whenever a node reacts, it adds $k$ new nodes in frontier and removes the node that reacted in the previous round as we see in figure ~\ref{fig:optSubProp}. In our case, since $k=2$, we get $2$ new nodes in the first level. Since the observed cost is: 
-$$\sum_{i \in \mathcal{V}_{T}}  \delta^{l_i} \left[ P ( S_{it}^p q_{pT} ) + R ( S_{it}^p+C_{it}^p)q_{pT}  \right]$$
-where in first round $i$ is the root node with prior opinion $\theta_1$, is a positive quantity. Observed utility is positive for each round $t$. Thus the sign of total utility is affected only from the new nodes added in the current round, 2 in the case of binary tree. This implies that if exists a round $t$ where the difference of the anticipated value change, the observed value would not affect this change. By induction we can prove the claim for every round $t$. Also the proof holds for any $k$ integer by induction as well.
+Whenever a node reacts, it adds $k$ new nodes in frontier and removes the node that reacted in the previous round as we see in figure ~\ref{fig:optSubProp}. In our case, since $k=2$, we get $2$ new nodes in the first level. The observed utility
+$$\sum_{i \in \mathcal{I}(T)}  \delta^{l_i} \left[ P q_{pT} + R (1-q_{pT})  \right]$$
+can be positive or negative (it is negative when $q_{pT}$ is large, since $P<0$), but it is the same under both policies: it comes from shares that have already happened. Therefore the decision is affected only by the anticipated utilities of the frontier, which change in every round as $k$ new nodes enter the frontier, and the platform compares $U_{\mathcal{C}}(T)$ and $U_{\mathcal{E}}(T)$ (or the conditions of theorem ~\ref{thm:InspectionRule}) at each round. The same argument holds for any integer $k$.
 
 	 
 In this chapter, we established the mechanism under how platform monitors and reacts to the process. First, we observed that the tree structure is affected on how agents are picked react. In order to avoid unbalanced trees, we decided that the level at where agent belongs affects the reaction time (agents that receive the story earlier will probably react earlier as well). Secondly, we observed because the inspection is perfect, if a path reaches at some depth will imply that we have at least one checking action, which is sufficient to rely on him. We can use the last observation as a flag where in order to intervene and verify the story (using a third party fact checking organism). Lastly, we follow the same strategy as Papanastasiou in ~\cite{papanastasiou}, using a utility maximization criterion. After we provide bounds for the expected anticipated utility, we use can observe where the penalty or cost will greater than the earning, and make an earlier decision before we reach critical depths, as we mentioned previously in this paragraph.
